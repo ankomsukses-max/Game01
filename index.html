@@ -1,963 +1,208 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>The Ink Workshop - Rizal Hypno Center</title>
-    <style>
-        body {
-            margin: 0;
-            background-color: #090603;
-            color: #e5b869;
-            font-family: 'Courier New', Courier, monospace;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            overflow-x: hidden;
-            user-select: none;
-            -webkit-user-select: none;
-            padding: 8px 0;
-        }
-        #brand-header {
-            width: 820px;
-            max-width: 96vw;
-            background: linear-gradient(180deg, #24170b 0%, #140d06 100%);
-            border: 3px solid #8a6228;
-            border-bottom: none;
-            padding: 8px 12px;
-            text-align: center;
-            box-sizing: border-box;
-        }
-        .brand-title {
-            font-size: 16px;
-            font-weight: bold;
-            color: #ffd584;
-            letter-spacing: 1px;
-            margin-bottom: 4px;
-        }
-        .brand-quotes {
-            font-size: 11.5px;
-            color: #e5b869;
-            line-height: 1.4;
-        }
-        .brand-cta {
-            font-size: 12px;
-            color: #7dff9b;
-            font-weight: bold;
-            margin-top: 4px;
-        }
-        #ui-bar {
-            width: 820px;
-            max-width: 96vw;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-            padding: 7px 12px;
-            background-color: #1c130a;
-            border: 3px solid #8a6228;
-            border-bottom: none;
-            box-sizing: border-box;
-            font-weight: bold;
-            font-size: 12.5px;
-        }
-        .stamina-wrap {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        #stamina-bar-bg {
-            width: 85px;
-            height: 11px;
-            background: #0d0804;
-            border: 1px solid #8a6228;
-            overflow: hidden;
-        }
-        #stamina-bar-fill {
-            width: 100%;
-            height: 100%;
-            background: #e5b869;
-            transition: width 0.08s;
-        }
-        #mute-btn {
-            background: #2b1d0e;
-            color: #e5b869;
-            border: 1px solid #8a6228;
-            padding: 3px 9px;
-            font-size: 12px;
-            cursor: pointer;
-            font-family: inherit;
-        }
-        #mute-btn:hover { background: #422c15; }
-        #game-container {
-            position: relative;
-            width: 820px;
-            max-width: 96vw;
-        }
-        canvas {
-            width: 100%;
-            height: auto;
-            display: block;
-            border: 3px solid #8a6228;
-            background-color: #170f07;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.98);
-            cursor: crosshair;
-            box-sizing: border-box;
-        }
-        #brand-footer {
-            width: 820px;
-            max-width: 96vw;
-            background-color: #140d06;
-            border: 3px solid #8a6228;
-            border-top: none;
-            padding: 6px 10px;
-            box-sizing: border-box;
-            overflow: hidden;
-            white-space: nowrap;
-            font-size: 12px;
-            color: #ffd584;
-        }
-        .marquee-text {
-            display: inline-block;
-            padding-left: 100%;
-            animation: marquee 26s linear infinite;
-        }
-        @keyframes marquee {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(-100%, 0); }
-        }
-        #overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(10, 7, 4, 0.94);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 16px;
-            box-sizing: border-box;
-            z-index: 10;
-            overflow-y: auto;
-        }
-        h1 {
-            font-size: clamp(22px, 4.5vw, 32px);
-            margin: 0 0 8px 0;
-            text-shadow: 3px 3px #000;
-            letter-spacing: 2px;
-            color: #ffd584;
-        }
-        .quote-box {
-            background: rgba(36, 23, 11, 0.9);
-            border: 2px solid #8a6228;
-            padding: 10px 14px;
-            margin: 8px 0 12px 0;
-            max-width: 620px;
-            font-size: clamp(11px, 2vw, 13px);
-            line-height: 1.5;
-            color: #f5d89e;
-        }
-        .quote-box b { color: #7dff9b; }
-        p {
-            max-width: 600px;
-            line-height: 1.45;
-            margin: 0 0 14px 0;
-            color: #d4a353;
-            font-size: clamp(12px, 2.2vw, 14px);
-        }
-        .btn-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-        }
-        .main-btn {
-            padding: 10px 24px;
-            font-size: 15px;
-            font-family: inherit;
-            font-weight: bold;
-            background-color: #e5b869;
-            color: #1c130a;
-            border: 2px solid #fff;
-            cursor: pointer;
-            transition: transform 0.1s, background-color 0.2s;
-        }
-        .main-btn:hover {
-            background-color: #ffd584;
-            transform: scale(1.04);
-        }
-        .wa-btn {
-            padding: 10px 20px;
-            font-size: 15px;
-            font-family: inherit;
-            font-weight: bold;
-            background-color: #1e7e34;
-            color: #fff;
-            border: 2px solid #7dff9b;
-            text-decoration: none;
-            cursor: pointer;
-            display: inline-block;
-            transition: transform 0.1s, background-color 0.2s;
-        }
-        .wa-btn:hover {
-            background-color: #28a745;
-            transform: scale(1.04);
-        }
-        #mobile-controls {
-            display: none;
-            margin-top: 10px;
-            width: 96vw;
-            max-width: 420px;
-            justify-content: space-between;
-            align-items: center;
-        }
-        @media (pointer: coarse), (max-width: 768px) {
-            #mobile-controls { display: flex; }
-        }
-        .dpad-grid {
-            display: grid;
-            gap: 6px;
-            grid-template-columns: repeat(3, 50px);
-            grid-template-rows: repeat(2, 50px);
-        }
-        .dpad-btn, .sprint-touch-btn {
-            background: #1c130a;
-            color: #e5b869;
-            border: 2px solid #8a6228;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 8px;
-            touch-action: manipulation;
-        }
-        .dpad-btn:active, .sprint-touch-btn:active {
-            background: #e5b869;
-            color: #1c130a;
-        }
-        .sprint-touch-btn {
-            width: 105px;
-            height: 75px;
-            font-size: 14px;
-            font-family: inherit;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d14">
+<title>LIGHT WARS AR WEB</title>
+<style>
+:root{--cyan:#7beaff;--red:#ff596b}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;color:#fff;font-family:system-ui,Arial;touch-action:none}
+#camera{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#111;display:none}
+#fallback{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,#24384b,#080d14 75%);display:grid;place-items:center;color:#b7d3e4;text-align:center;padding:25px}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,#0008,transparent 23%,transparent 65%,#0009)}
+#hud{position:fixed;top:env(safe-area-inset-top,8px);left:0;right:0;display:flex;justify-content:space-between;gap:7px;padding:12px;pointer-events:none}
+.stat{background:#071522c9;border:1px solid #8cecff66;border-radius:11px;padding:7px 11px;font-size:11px;letter-spacing:.08em;backdrop-filter:blur(8px)}
+.stat b{display:block;font-size:18px;color:white;letter-spacing:0}
+#reticle{position:fixed;left:50%;top:43%;width:34px;height:34px;transform:translate(-50%,-50%);pointer-events:none}
+#reticle:before,#reticle:after{content:"";position:absolute;background:#fff;box-shadow:0 0 5px #00d9ff}
+#reticle:before{width:2px;height:34px;left:16px;top:0}
+#reticle:after{height:2px;width:34px;top:16px;left:0}
+#reticle i{position:absolute;width:5px;height:5px;border:1px solid white;border-radius:50%;left:14px;top:14px}
+#targetLayer{position:fixed;inset:0;pointer-events:none}
+.target{position:absolute;width:76px;height:112px;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 9px #000d);transform-origin:center bottom}
+.target .soldier{position:absolute;inset:0;animation:peek 2.8s ease-in-out infinite alternate}
+.target .head{position:absolute;left:29px;top:5px;width:19px;height:21px;border-radius:45% 45% 38% 38%;background:linear-gradient(90deg,#29343b,#9a806a 45%,#354047);border:2px solid #172129}
+.target .helmet{position:absolute;left:25px;top:1px;width:27px;height:13px;border-radius:13px 13px 3px 3px;background:linear-gradient(#65747b,#17232b);border:2px solid #9aa6a8}
+.target .torso{position:absolute;left:19px;top:27px;width:39px;height:43px;border-radius:9px 9px 5px 5px;background:linear-gradient(90deg,#1b2926,#68705a 48%,#202d28);border:2px solid #101a1a}
+.target .vest{position:absolute;left:24px;top:32px;width:29px;height:31px;border-radius:4px;background:repeating-linear-gradient(0deg,#343e36 0 7px,#59604b 8px 11px);border:1px solid #92927a}
+.target .arm{position:absolute;top:31px;width:12px;height:36px;border-radius:7px;background:linear-gradient(90deg,#26312d,#88755e);border:1px solid #151d1b}
+.target .arm.left{left:10px;transform:rotate(22deg)}.target .arm.right{right:8px;transform:rotate(-35deg)}
+.target .legs{position:absolute;left:24px;top:67px;width:31px;height:38px;border-left:11px solid #27332e;border-right:11px solid #27332e;filter:drop-shadow(0 1px 1px #000)}
+.target .hp{position:absolute;top:-9px;left:9px;right:9px;height:4px;background:#5a1820;border-radius:5px;overflow:hidden;z-index:2}
+.target .hp i{display:block;height:100%;background:#ff6979}
+@keyframes peek{0%{translate:-5px 0}100%{translate:6px 2px}}
+#damage{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 35%,#ff001f99 100%);mix-blend-mode:screen;z-index:4}
+#healthStat b{color:#ff7d89}
+.target .hp{position:absolute;top:-10px;left:0;right:0;height:4px;background:#5a1820;border-radius:5px;overflow:hidden}
+.target .hp i{display:block;height:100%;background:#ff6979}
+#gun{position:fixed;bottom:-2%;left:50%;width:min(66vw,330px);height:38vh;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 9px 9px #000b)}
+#gun svg{width:100%;height:100%;overflow:visible}
+#controls{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;align-items:end;justify-content:space-between;padding:0 18px;pointer-events:none}
+.ctrl{pointer-events:auto;border:1px solid #b5f4ff88;color:#fff;background:#071c2ddd;border-radius:50%;width:68px;height:68px;font-weight:900;box-shadow:0 0 18px #00cfff33}
+#fire{width:88px;height:88px;background:radial-gradient(circle at 35% 28%,#ff9aa6,#d72e4b 68%,#771326);border:2px solid #ffc2ca;font-size:13px}
+#reload{border-radius:15px;width:75px;height:48px}
+#aimHint{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);font-size:11px;color:#fff;background:#071522b8;padding:7px 12px;border-radius:20px;white-space:nowrap;pointer-events:none}
+#toast{position:fixed;top:26%;left:50%;transform:translateX(-50%);font-weight:1000;font-size:24px;color:#fff;text-shadow:0 0 12px #ff435b;opacity:0;pointer-events:none}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#030913d9;z-index:10}
+.panel{width:min(92vw,440px);padding:25px 21px;border:1px solid #74eaff77;border-radius:22px;background:linear-gradient(145deg,#122a3c,#07111d);text-align:center;box-shadow:0 0 45px #00cfff22}
+.logo{font-size:clamp(28px,8vw,42px);font-weight:1000;letter-spacing:.08em;text-shadow:0 0 15px #40dfff}
+.sub{color:#8db8c9;font-size:12px;letter-spacing:.18em;margin:8px 0 18px}
+p{font-size:13px;line-height:1.6;color:#c2d8e2}
+button{font:800 14px system-ui;letter-spacing:.05em;color:white;background:linear-gradient(135deg,#0e9db9,#1765a9);border:1px solid #8cecff;border-radius:13px;padding:13px 18px}
+button:active{transform:scale(.96)}
+.small{font-size:11px;color:#91adba}
+#pause{position:fixed;z-index:5;right:12px;top:70px;display:none;border-radius:10px;padding:8px 12px;font-size:11px}
+@media(orientation:landscape){#gun{height:46vh;width:min(42vw,330px)}#reticle{top:48%}#aimHint{bottom:95px}#controls{padding:0 28px}#fire{width:78px;height:78px}}
+</style>
 </head>
 <body>
-
-    <div id="brand-header">
-        <div class="brand-title">RIZAL HYPNO CENTER | YUK HADAPI MASALAH DAN KALAHKAN!</div>
-        <div class="brand-quotes">
-            "Anxiety bukan dilawan, tapi jadikan kawan | Depresi itu diobati bukan dipendam | Inner Child itu diputus, bukan diwariskan ke penerus (anak)"
-        </div>
-        <div class="brand-cta">
-            Jika butuh profesional untuk problem psikologis Anda, Rizal Hypno Center jawabannya — WA: 0856.4722.9950
-        </div>
-    </div>
-
-    <div id="ui-bar">
-        <span id="level-text">BAB 1 / 3</span>
-        <span id="item-counter">Item: 0 / 6</span>
-        <span>Nyawa: ∞</span>
-        <div class="stamina-wrap">
-            <span>STAMINA</span>
-            <div id="stamina-bar-bg"><div id="stamina-bar-fill"></div></div>
-        </div>
-        <span id="timer-text">00:00</span>
-        <button id="mute-btn" onclick="toggleMute()">🔊 ON</button>
-    </div>
-
-    <div id="game-container">
-        <canvas id="gameCanvas" width="820" height="540"></canvas>
-        <div id="overlay">
-            <h1 id="overlay-title">THE INK WORKSHOP</h1>
-            <div class="quote-box">
-                <b>RIZAL HYPNO CENTER — Yuk Hadapi Masalah & Kalahkan!</b><br>
-                • Anxiety bukan dilawan, tapi jadikan kawan.<br>
-                • Depresi itu diobati, bukan dipendam.<br>
-                • Inner Child itu diputus, bukan diwariskan ke penerus (anak).<br>
-                <i>Jika butuh profesional untuk problem psikologis Anda, Rizal Hypno Center jawabannya (WA: 0856.4722.9950).</i>
-            </div>
-            <p id="overlay-desc">
-                Gunakan <b>W A S D / Panah</b> untuk bergerak & tahan <b>SHIFT</b> (atau tombol LARI) untuk sprint.<br>
-                Kumpulkan <b>6 Benda Ritual</b>, ambil kaleng <b>Bacon Soup (🥫)</b> untuk pulihkan stamina & speed boost, lalu nyalakan <b>Mesin Tinta</b>!
-            </p>
-            <div class="btn-group">
-                <button id="start-btn" class="main-btn" onclick="startGame()">MULAI BERMAIN</button>
-                <a class="wa-btn" href="https://wa.me/6285647229950?text=Halo%20Rizal%20Hypno%20Center,%20saya%20ingin%20konsultasi%20layanan%20hipnoterapi." target="_blank" rel="noopener">💬 Konsultasi WA: 0856.4722.9950</a>
-            </div>
-        </div>
-    </div>
-
-    <div id="brand-footer">
-        <div class="marquee-text">
-            ★ RIZAL HYPNO CENTER (WA: 0856.4722.9950) — Yuk Hadapi Masalah dan Kalahkan! | Anxiety bukan dilawan, tapi jadikan kawan | Depresi itu diobati bukan dipendam | Inner Child itu diputus, bukan diwariskan ke penerus (anak) | Jika butuh profesional untuk problem psikologis Anda, Rizal Hypno Center jawabannya! ★
-        </div>
-    </div>
-
-    <div id="mobile-controls">
-        <div class="dpad-grid">
-            <div></div>
-            <button class="dpad-btn" data-key="w">▲</button>
-            <div></div>
-            <button class="dpad-btn" data-key="a">◀</button>
-            <button class="dpad-btn" data-key="s">▼</button>
-            <button class="dpad-btn" data-key="d">▶</button>
-        </div>
-        <button class="sprint-touch-btn" data-key="shift">⚡ LARI<br>(SPRINT)</button>
-    </div>
-
+<video id="camera" autoplay playsinline muted></video>
+<div id="fallback">LIGHT WARS AR WEB<br><small>Kamera akan tampil setelah kamu mengizinkan akses.</small></div>
+<div id="shade"></div>
+<div id="hud" style="display:none">
+ <div class="stat">SKOR<b id="score">0</b></div>
+ <div class="stat">TARGET<b id="remaining">0</b></div>
+ <div class="stat">AMUNISI<b id="ammo">12 / 12</b></div>
+ <div class="stat">LEVEL<b id="level">1</b></div>
+ <div class="stat" id="healthStat">NYAWA<b id="health">100%</b></div>
+</div>
+<div id="reticle" style="display:none"><i></i></div>
+<div id="targetLayer"></div>
+<div id="gun" style="display:none">
+<svg viewBox="0 0 320 300" aria-label="Pistol virtual">
+ <defs><linearGradient id="metal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#65717c"/><stop offset=".35" stop-color="#202b35"/><stop offset=".7" stop-color="#111820"/><stop offset="1" stop-color="#53616c"/></linearGradient><linearGradient id="grip" x1="0" x2="1"><stop stop-color="#20252b"/><stop offset=".5" stop-color="#080b10"/><stop offset="1" stop-color="#333b43"/></linearGradient></defs>
+ <path d="M96 112 Q104 89 130 84 L239 93 Q254 96 258 112 L253 155 L211 164 L190 150 L142 151 L131 187 L164 277 Q168 292 151 297 L85 297 Q70 293 75 275 L101 190 L91 160Z" fill="url(#grip)" stroke="#7b8994" stroke-width="3"/>
+ <path d="M78 91 L244 91 Q261 91 264 108 L259 153 L101 160 L73 140 L72 108 Q72 95 78 91Z" fill="url(#metal)" stroke="#a8b3bb" stroke-width="3"/>
+ <path d="M100 78 L239 82 L244 99 L94 99Z" fill="#111920" stroke="#65727d" stroke-width="3"/>
+ <path d="M126 75 L226 78 L232 89 L120 88Z" fill="#87939c"/>
+ <path d="M147 163 Q165 164 173 180 L178 210 L164 218 L145 179Z" fill="#151b21" stroke="#697781" stroke-width="3"/>
+ <path d="M92 116 L245 116" stroke="#0a1016" stroke-width="5"/>
+ <path d="M108 124 L230 124" stroke="#91a1ad" stroke-width="2" opacity=".7"/>
+ <path d="M107 197 L145 286 M120 194 L151 280" stroke="#69747e" stroke-width="2" opacity=".45"/>
+ <path d="M86 278 L155 278" stroke="#7c8992" stroke-width="3"/>
+</svg>
+</div>
+<div id="aimHint" style="display:none">Arahkan HP untuk membidik • Geser layar jika sensor tidak tersedia</div>
+<div id="controls" style="display:none">
+ <button class="ctrl" id="reload">ISI ULANG</button>
+ <button class="ctrl" id="fire">TEMBAK</button>
+</div>
+<button id="pause">Ⅱ JEDA</button>
+<div id="toast"></div><div id="flash"></div><div id="damage"></div>
+<div class="overlay" id="start">
+ <div class="panel">
+  <div class="logo">LIGHT WARS</div><div class="sub">AR CAMERA SHOOTER</div>
+  <p>Gunakan kamera belakang sebagai tampilan permainan. Arahkan HP ke target virtual, bidik dengan tanda di tengah, lalu tekan TEMBAK.</p>
+  <p class="small">Kamera hanya digunakan untuk tampilan permainan. Arahkan permainan ke area aman dan jangan berlari atau mengarahkan perangkat ke orang yang tidak ikut bermain.</p>
+  <button id="startBtn">IZINKAN KAMERA & MULAI</button>
+  <p class="small" id="permissionMsg">Perlu izin kamera. Sensor gerak digunakan jika tersedia.</p>
+ </div>
+</div>
+<div class="overlay" id="end" style="display:none">
+ <div class="panel"><div class="logo">SELESAI</div><div class="sub">HASIL PERTEMPURAN</div><p id="result"></p><button id="again">MAIN LAGI</button></div>
+</div>
 <script>
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const overlay = document.getElementById('overlay');
-    const overlayTitle = document.getElementById('overlay-title');
-    const overlayDesc = document.getElementById('overlay-desc');
-    const startBtn = document.getElementById('start-btn');
-    const levelText = document.getElementById('level-text');
-    const itemCounter = document.getElementById('item-counter');
-    const staminaFill = document.getElementById('stamina-bar-fill');
-    const timerText = document.getElementById('timer-text');
-    const muteBtn = document.getElementById('mute-btn');
-
-    // ==========================================
-    // SISTEM AUDIO HOROR (WEB AUDIO API)
-    // ==========================================
-    let audioCtx = null;
-    let isMuted = false;
-    let bgmInterval = null;
-    let heartbeatTimer = 0;
-    let stepTimer = 0;
-
-    function initAudio() {
-        if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
-    }
-
-    function toggleMute() {
-        isMuted = !isMuted;
-        muteBtn.innerText = isMuted ? "🔇 OFF" : "🔊 ON";
-    }
-
-    function startBacksound() {
-        stopBacksound();
-        const notes = [220, 261.63, 246.94, 196.00, 174.61, 164.81, 146.83, 130.81];
-        let step = 0;
-
-        bgmInterval = setInterval(() => {
-            if (!gameRunning || isMuted || !audioCtx) return;
-            const now = audioCtx.currentTime;
-
-            // Melodi Piano Tua Sumbang
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            const baseFreq = notes[step % notes.length];
-            osc.frequency.setValueAtTime(baseFreq + (Math.random() * 5 - 2.5), now);
-            gain.gain.setValueAtTime(0.055, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.75);
-
-            // Dengungan Mesin Tinta & Tetesan Tinta Misterius
-            if (step % 4 === 0) {
-                const drone = audioCtx.createOscillator();
-                const droneGain = audioCtx.createGain();
-                drone.type = 'sawtooth';
-                drone.frequency.setValueAtTime(52, now);
-                droneGain.gain.setValueAtTime(0.035, now);
-                droneGain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
-                drone.connect(droneGain);
-                droneGain.connect(audioCtx.destination);
-                drone.start(now);
-                drone.stop(now + 1.9);
-            }
-            if (step % 7 === 0) {
-                const drip = audioCtx.createOscillator();
-                const dripGain = audioCtx.createGain();
-                drip.type = 'sine';
-                drip.frequency.setValueAtTime(600, now);
-                drip.frequency.exponentialRampToValueAtTime(1150, now + 0.12);
-                dripGain.gain.setValueAtTime(0.04, now);
-                dripGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-                drip.connect(dripGain);
-                dripGain.connect(audioCtx.destination);
-                drip.start(now);
-                drip.stop(now + 0.15);
-            }
-            step++;
-        }, 500);
-    }
-
-    function stopBacksound() {
-        if (bgmInterval) {
-            clearInterval(bgmInterval);
-            bgmInterval = null;
-        }
-    }
-
-    function playSFX(freqStart, freqEnd, type, duration, vol) {
-        if (isMuted || !audioCtx) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freqStart, now);
-        osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.04);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.05);
-    }
-
-    // ==========================================
-    // KONFIGURASI 3 BAB (LEVEL) & POSTER IKLAN
-    // ==========================================
-    const levelsData = [
-        {
-            demonSpeed: 1.55,
-            lightRadius: 255,
-            walls: [
-                { x: 210, y: 0, w: 20, h: 155 },
-                { x: 210, y: 385, w: 20, h: 155 },
-                { x: 590, y: 0, w: 20, h: 155 },
-                { x: 590, y: 385, w: 20, h: 155 },
-                { x: 320, y: 145, w: 180, h: 20 },
-                { x: 320, y: 375, w: 180, h: 20 }
-            ],
-            searchers: []
-        },
-        {
-            demonSpeed: 1.85,
-            lightRadius: 225,
-            walls: [
-                { x: 180, y: 90, w: 20, h: 360 },
-                { x: 620, y: 90, w: 20, h: 360 },
-                { x: 290, y: 0, w: 20, h: 170 },
-                { x: 510, y: 370, w: 20, h: 170 },
-                { x: 320, y: 185, w: 180, h: 18 }
-            ],
-            searchers: [
-                { x: 250, y: 270, vx: 0, vy: 1.6, minY: 80, maxY: 460 }
-            ]
-        },
-        {
-            demonSpeed: 2.15,
-            lightRadius: 195,
-            walls: [
-                { x: 165, y: 0, w: 20, h: 200 },
-                { x: 165, y: 340, w: 20, h: 200 },
-                { x: 635, y: 0, w: 20, h: 200 },
-                { x: 635, y: 340, w: 20, h: 200 },
-                { x: 280, y: 130, w: 260, h: 20 },
-                { x: 280, y: 390, w: 260, h: 20 }
-            ],
-            searchers: [
-                { x: 245, y: 270, vx: 0, vy: 2.0, minY: 70, maxY: 470 },
-                { x: 575, y: 270, vx: 0, vy: -2.0, minY: 70, maxY: 470 }
-            ]
-        }
-    ];
-
-    const cornerAds = [
-        { x: 14, y: 14, w: 145, h: 66, line1: "RIZAL HYPNO CENTER", line2: "Anxiety bukan dilawan,", line3: "tapi jadikan kawan!" },
-        { x: 661, y: 14, w: 145, h: 66, line1: "RIZAL HYPNO CENTER", line2: "Depresi itu diobati,", line3: "bukan dipendam!" },
-        { x: 14, y: 460, w: 145, h: 66, line1: "RIZAL HYPNO CENTER", line2: "Inner Child diputus,", line3: "bukan diwariskan!" },
-        { x: 661, y: 460, w: 145, h: 66, line1: "HIPNOTERAPI PRO", line2: "Yuk Hadapi Masalah!", line3: "WA: 0856.4722.9950" }
-    ];
-
-    const itemTemplates = [
-        { symbol: "⚙", x: 95, y: 420 },
-        { symbol: "🥫", x: 725, y: 115 },
-        { symbol: "🔧", x: 410, y: 65 },
-        { symbol: "💿", x: 410, y: 475 },
-        { symbol: "📕", x: 95, y: 270 },
-        { symbol: "🧸", x: 725, y: 270 }
-    ];
-
-    let currentLevel = 0;
-    let gameRunning = false;
-    let totalSeconds = 0;
-    let timerInterval = null;
-    let keys = {};
-    let mouse = { x: 410, y: 270 };
-    let lastDirAngle = 0;
-    let frameCount = 0;
-
-    const player = {
-        x: 95, y: 115, radius: 13,
-        baseSpeed: 3.0, collected: 0,
-        stamina: 100, exhausted: false,
-        invincibleTimer: 0, speedBoostTimer: 0
-    };
-
-    const inkMachine = { x: 410, y: 270 };
-    const demon = { x: 725, y: 420, radius: 18, speed: 1.55, aggroRadius: 245 };
-
-    const baconBonus = {
-        x: 410, y: 105, active: true, respawnTimer: 0
-    };
-
-    let walls = [];
-    let searchers = [];
-    let items = [];
-    let inkPuddles = [];
-    let inkDrops = [];
-    let spookyEyes = [];
-
-    window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
-    window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-    window.addEventListener('blur', () => { keys = {}; });
-
-    document.querySelectorAll('.dpad-btn, .sprint-touch-btn').forEach(btn => {
-        const k = btn.getAttribute('data-key');
-        btn.addEventListener('touchstart', e => { e.preventDefault(); keys[k] = true; });
-        btn.addEventListener('touchend', e => { e.preventDefault(); keys[k] = false; });
-        btn.addEventListener('mousedown', () => keys[k] = true);
-        btn.addEventListener('mouseup', () => keys[k] = false);
-        btn.addEventListener('mouseleave', () => keys[k] = false);
-    });
-
-    canvas.addEventListener('mousemove', e => {
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        mouse.x = (e.clientX - rect.left) * scaleX;
-        mouse.y = (e.clientY - rect.top) * scaleY;
-        lastDirAngle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
-    });
-
-    function setupLevel(lvlIndex) {
-        currentLevel = lvlIndex;
-        const cfg = levelsData[currentLevel];
-        walls = cfg.walls;
-        searchers = cfg.searchers.map(s => ({ ...s, radius: 14 }));
-
-        player.x = 95;
-        player.y = 115;
-        player.collected = 0;
-        player.stamina = 100;
-        player.exhausted = false;
-        player.invincibleTimer = 90;
-        player.speedBoostTimer = 0;
-
-        demon.x = 725;
-        demon.y = 420;
-        demon.speed = cfg.demonSpeed;
-
-        baconBonus.x = 410;
-        baconBonus.y = currentLevel === 1 ? 455 : 105;
-        baconBonus.active = true;
-        baconBonus.respawnTimer = 0;
-
-        items = itemTemplates.map(it => ({ ...it, collected: false }));
-
-        inkPuddles = [];
-        for (let i = 0; i < 14 + currentLevel * 3; i++) {
-            inkPuddles.push({
-                x: Math.random() * 680 + 70,
-                y: Math.random() * 400 + 70,
-                r: Math.random() * 20 + 12
-            });
-        }
-
-        inkDrops = [];
-        for (let i = 0; i < 16; i++) {
-            inkDrops.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                speed: Math.random() * 1.8 + 0.8,
-                len: Math.random() * 10 + 6
-            });
-        }
-
-        spookyEyes = [
-            { x: 260, y: 55 },
-            { x: 560, y: 55 },
-            { x: 260, y: 495 },
-            { x: 560, y: 495 }
-        ];
-
-        updateUI();
-    }
-
-    function startGame() {
-        initAudio();
-        if (currentLevel >= levelsData.length) {
-            currentLevel = 0;
-            totalSeconds = 0;
-        }
-        setupLevel(currentLevel);
-        overlay.style.display = 'none';
-        gameRunning = true;
-        startBacksound();
-
-        if (timerInterval) clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
-            if (gameRunning) {
-                totalSeconds++;
-                const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
-                const secs = String(totalSeconds % 60).padStart(2, '0');
-                timerText.innerText = `${mins}:${secs}`;
-            }
-        }, 1000);
-
-        requestAnimationFrame(gameLoop);
-    }
-
-    function nextLevelPrompt() {
-        gameRunning = false;
-        stopBacksound();
-        playSFX(261.63, 523.25, 'triangle', 0.6, 0.2);
-        currentLevel++;
-        overlay.style.display = 'flex';
-
-        if (currentLevel < levelsData.length) {
-            overlayTitle.innerText = `BAB ${currentLevel} SELESAI!`;
-            overlayDesc.innerHTML = `Mesin Tinta menyala! Bersiaplah memasuki <b>BAB ${currentLevel + 1}</b>.<br>Lorong semakin gelap dan penjaga tinta mulai berpatroli!`;
-            startBtn.innerText = `LANJUT KE BAB ${currentLevel + 1}`;
-        } else {
-            overlayTitle.innerText = "SELURUH STUDIO SELESAI!";
-            overlayDesc.innerHTML = `Selamat! Kamu menamatkan semua 3 Bab dalam waktu <b>${timerText.innerText}</b>.<br>Ingat pesan <b>Rizal Hypno Center</b>: Hadapi ketakutanmu dan menangkan hidupmu!`;
-            startBtn.innerText = "MAIN ULANG DARI BAB 1";
-        }
-    }
-
-    function respawnSafe() {
-        playSFX(320, 65, 'sawtooth', 0.55, 0.25);
-        const corners = [
-            { x: 95, y: 115 },
-            { x: 725, y: 115 },
-            { x: 95, y: 425 },
-            { x: 725, y: 425 }
-        ];
-        let best = corners[0];
-        let maxDist = -1;
-        for (let c of corners) {
-            let d = Math.hypot(c.x - demon.x, c.y - demon.y);
-            if (d > maxDist) {
-                maxDist = d;
-                best = c;
-            }
-        }
-        player.x = best.x;
-        player.y = best.y;
-        player.invincibleTimer = 150;
-    }
-
-    function checkWallCollision(nx, ny, radius) {
-        if (nx - radius < 6 || nx + radius > canvas.width - 6 || ny - radius < 6 || ny + radius > canvas.height - 6) {
-            return true;
-        }
-        for (let w of walls) {
-            let closestX = Math.max(w.x, Math.min(nx, w.x + w.w));
-            let closestY = Math.max(w.y, Math.min(ny, w.y + w.h));
-            let dx = nx - closestX;
-            let dy = ny - closestY;
-            if ((dx * dx + dy * dy) < (radius * radius)) return true;
-        }
-        return false;
-    }
-
-    function update() {
-        frameCount++;
-        if (player.invincibleTimer > 0) player.invincibleTimer--;
-        if (player.speedBoostTimer > 0) player.speedBoostTimer--;
-
-        // Cek apakah menginjak genangan tinta lengket
-        let inPuddle = false;
-        for (let p of inkPuddles) {
-            if (Math.hypot(player.x - p.x, player.y - p.y) < p.r) {
-                inPuddle = true;
-                break;
-            }
-        }
-
-        // Gerak & Sprint
-        let dx = 0, dy = 0;
-        if (keys['w'] || keys['arrowup']) dy -= 1;
-        if (keys['s'] || keys['arrowdown']) dy += 1;
-        if (keys['a'] || keys['arrowleft']) dx -= 1;
-        if (keys['d'] || keys['arrowright']) dx += 1;
-
-        const isMoving = (dx !== 0 || dy !== 0);
-        const wantsSprint = keys['shift'];
-        let currentSpeed = player.baseSpeed;
-
-        if (wantsSprint && isMoving && !player.exhausted && player.stamina > 0) {
-            currentSpeed *= 1.65;
-            player.stamina = Math.max(0, player.stamina - 0.85);
-            if (player.stamina === 0) player.exhausted = true;
-        } else {
-            player.stamina = Math.min(100, player.stamina + 0.45);
-            if (player.stamina >= 35) player.exhausted = false;
-        }
-
-        if (player.speedBoostTimer > 0) currentSpeed *= 1.3;
-        if (inPuddle) currentSpeed *= 0.62;
-
-        if (isMoving) {
-            if (window.matchMedia("(pointer: coarse)").matches) {
-                lastDirAngle = Math.atan2(dy, dx);
-            }
-            if (dx !== 0 && dy !== 0) {
-                dx *= 0.7071; dy *= 0.7071;
-            }
-            stepTimer++;
-            if (stepTimer % 16 === 0) playSFX(95, 32, 'square', 0.06, 0.03);
-        }
-
-        let nextX = player.x + dx * currentSpeed;
-        let nextY = player.y + dy * currentSpeed;
-        if (!checkWallCollision(nextX, player.y, player.radius)) player.x = nextX;
-        if (!checkWallCollision(player.x, nextY, player.radius)) player.y = nextY;
-
-        // Ambil 6 Item Ritual
-        for (let item of items) {
-            if (!item.collected && Math.hypot(player.x - item.x, player.y - item.y) < player.radius + 16) {
-                item.collected = true;
-                player.collected++;
-                demon.speed += 0.14;
-                playSFX(440, 880, 'sine', 0.2, 0.18);
-                updateUI();
-            }
-        }
-
-        // Kaleng Bonus Bacon Soup
-        if (baconBonus.active) {
-            if (Math.hypot(player.x - baconBonus.x, player.y - baconBonus.y) < player.radius + 16) {
-                baconBonus.active = false;
-                baconBonus.respawnTimer = 600;
-                player.stamina = 100;
-                player.exhausted = false;
-                player.speedBoostTimer = 240;
-                playSFX(520, 1040, 'triangle', 0.25, 0.2);
-            }
-        } else {
-            baconBonus.respawnTimer--;
-            if (baconBonus.respawnTimer <= 0) baconBonus.active = true;
-        }
-
-        // Cek Mesin Tinta jika semua item terkumpul
-        if (player.collected === 6 && Math.hypot(player.x - inkMachine.x, player.y - inkMachine.y) < 55) {
-            nextLevelPrompt();
-            return;
-        }
-
-        // Update Patroli Searchers
-        for (let s of searchers) {
-            s.y += s.vy;
-            if (s.y <= s.minY || s.y >= s.maxY) s.vy *= -1;
-            if (player.invincibleTimer === 0 && Math.hypot(player.x - s.x, player.y - s.y) < player.radius + s.radius - 3) {
-                respawnSafe();
-            }
-        }
-
-        // Update AI Ink Demon
-        let distToPlayer = Math.hypot(player.x - demon.x, player.y - demon.y);
-        let angle = Math.atan2(player.y - demon.y, player.x - demon.x);
-        let dSpeed = distToPlayer < demon.aggroRadius ? demon.speed * 1.3 : demon.speed * 0.85;
-        demon.x += Math.cos(angle) * dSpeed;
-        demon.y += Math.sin(angle) * dSpeed;
-
-        if (distToPlayer < demon.aggroRadius) {
-            heartbeatTimer++;
-            let rate = Math.max(16, Math.floor(distToPlayer / 5));
-            if (heartbeatTimer % rate === 0) {
-                let intensity = 1 - (distToPlayer / demon.aggroRadius);
-                playSFX(68, 28, 'sine', 0.16, 0.22 * intensity);
-            }
-        }
-
-        if (player.invincibleTimer === 0 && distToPlayer < player.radius + demon.radius - 4) {
-            respawnSafe();
-        }
-
-        // Tetesan tinta langit-langit
-        for (let drop of inkDrops) {
-            drop.y += drop.speed;
-            if (drop.y > canvas.height) {
-                drop.y = 0;
-                drop.x = Math.random() * canvas.width;
-            }
-        }
-
-        // Update Bar Stamina
-        staminaFill.style.width = `${player.stamina}%`;
-        staminaFill.style.background = player.exhausted ? "#ff4d4d" : (player.speedBoostTimer > 0 ? "#7dff9b" : "#e5b869");
-    }
-
-    function updateUI() {
-        levelText.innerText = `BAB ${currentLevel + 1} / 3`;
-        itemCounter.innerText = player.collected < 6 ? `Item: ${player.collected} / 6` : `NYALAKAN MESIN!`;
-        itemCounter.style.color = player.collected < 6 ? "#e5b869" : "#7dff9b";
-    }
-
-    function draw() {
-        // Lantai Kayu Tua Horor
-        ctx.fillStyle = "#26180b";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.strokeStyle = "#170e06";
-        ctx.lineWidth = 2;
-        for (let y = 0; y < canvas.height; y += 34) {
-            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-        }
-
-        // Coretan Horor & Kutipan Rizal Hypno Center di Lantai Kayu
-        ctx.save();
-        ctx.fillStyle = "rgba(10, 6, 3, 0.65)";
-        ctx.font = "bold 15px Courier New";
-        ctx.textAlign = "center";
-        ctx.fillText("THE CREATOR LIED TO US...", 275, 110);
-        ctx.fillText("DREAMS COME TRUE", 545, 445);
-        ctx.fillStyle = "rgba(229, 184, 105, 0.35)";
-        ctx.font = "bold 12px Courier New";
-        ctx.fillText("ANXIETY JADIKAN KAWAN • DEPRESI DIOBATI", 410, 210);
-        ctx.fillText("INNER CHILD DIPUTUS • WA: 0856.4722.9950", 410, 345);
-        ctx.restore();
-
-        // Genangan Tinta Lengket
-        ctx.fillStyle = "#080503";
-        for (let p of inkPuddles) {
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        }
-
-        // Mesin Tinta di Tengah
-        ctx.fillStyle = player.collected === 6 ? "#e5b869" : "#140d07";
-        ctx.fillRect(inkMachine.x - 34, inkMachine.y - 34, 68, 68);
-        ctx.strokeStyle = "#e5b869";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(inkMachine.x - 34, inkMachine.y - 34, 68, 68);
-        ctx.fillStyle = player.collected === 6 ? "#140d07" : "#e5b869";
-        ctx.font = "bold 12px Courier New";
-        ctx.textAlign = "center";
-        ctx.fillText("INK", inkMachine.x, inkMachine.y - 4);
-        ctx.fillText("MACHINE", inkMachine.x, inkMachine.y + 12);
-
-        // 6 Item Ritual
-        ctx.font = "21px Arial";
-        for (let item of items) {
-            if (!item.collected) {
-                ctx.fillStyle = "rgba(229, 184, 105, 0.25)";
-                ctx.beginPath(); ctx.arc(item.x, item.y, 17, 0, Math.PI * 2); ctx.fill();
-                ctx.fillText(item.symbol, item.x, item.y + 7);
-            }
-        }
-
-        // Item Bonus Bacon Soup (Bercahaya Hijau)
-        if (baconBonus.active) {
-            ctx.fillStyle = "rgba(125, 255, 155, 0.32)";
-            ctx.beginPath(); ctx.arc(baconBonus.x, baconBonus.y, 19, 0, Math.PI * 2); ctx.fill();
-            ctx.font = "22px Arial";
-            ctx.fillText("🥫", baconBonus.x, baconBonus.y + 8);
-        }
-
-        // Dinding Labirin
-        ctx.fillStyle = "#140d07";
-        ctx.strokeStyle = "#8a6228";
-        ctx.lineWidth = 2;
-        for (let w of walls) {
-            ctx.fillRect(w.x, w.y, w.w, w.h);
-            ctx.strokeRect(w.x, w.y, w.w, w.h);
-        }
-
-        // 4 Poster Iklan Layanan Hipnoterapi di Pojok Lorong
-        for (let ad of cornerAds) {
-            ctx.fillStyle = "#1c1209";
-            ctx.fillRect(ad.x, ad.y, ad.w, ad.h);
-            ctx.strokeStyle = "#c99642";
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(ad.x, ad.y, ad.w, ad.h);
-
-            ctx.textAlign = "center";
-            ctx.fillStyle = "#ffd584";
-            ctx.font = "bold 9.5px Courier New";
-            ctx.fillText(ad.line1, ad.x + ad.w / 2, ad.y + 16);
-
-            ctx.fillStyle = "#e5b869";
-            ctx.font = "9px Courier New";
-            ctx.fillText(ad.line2, ad.x + ad.w / 2, ad.y + 34);
-            ctx.fillText(ad.line3, ad.x + ad.w / 2, ad.y + 49);
-        }
-
-        // Monster Searcher Patroli
-        for (let s of searchers) {
-            ctx.fillStyle = "#080503";
-            ctx.beginPath(); ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#ff4d4d";
-            ctx.fillRect(s.x - 5, s.y - 3, 3, 3);
-            ctx.fillRect(s.x + 2, s.y - 3, 3, 3);
-        }
-
-        // Pemain (Berkedip saat Invincible)
-        if (player.invincibleTimer === 0 || Math.floor(frameCount / 5) % 2 === 0) {
-            ctx.fillStyle = player.speedBoostTimer > 0 ? "#7dff9b" : "#f5d08a";
-            ctx.beginPath(); ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.stroke();
-        }
-
-        // Ink Demon
-        ctx.fillStyle = "#050302";
-        ctx.beginPath(); ctx.arc(demon.x, demon.y, demon.radius, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#e5b869";
-        ctx.beginPath(); ctx.arc(demon.x, demon.y + 3, 10, 0.1 * Math.PI, 0.9 * Math.PI); ctx.fill();
-
-        // Efek Kegelapan & Senter (Dengan sedikit efek flicker)
-        const cfg = levelsData[currentLevel];
-        const flicker = Math.random() > 0.97 ? 0.85 : 1.0;
-        const lightAngle = window.matchMedia("(pointer: coarse)").matches ? lastDirAngle : Math.atan2(mouse.y - player.y, mouse.x - player.x);
-
-        ctx.save();
-        ctx.fillStyle = "rgba(4, 2, 1, 0.93)";
-        ctx.beginPath();
-        ctx.rect(0, 0, canvas.width, canvas.height);
-        ctx.arc(player.x, player.y, 78, 0, Math.PI * 2, true);
-        ctx.moveTo(player.x, player.y);
-        ctx.arc(player.x, player.y, cfg.lightRadius * flicker, lightAngle - 0.42, lightAngle + 0.42, false);
-        ctx.closePath();
-        ctx.fill("evenodd");
-        ctx.restore();
-
-        // Sepasang Mata Mengintai di Kegelapan
-        ctx.fillStyle = "rgba(255, 213, 132, 0.45)";
-        for (let eye of spookyEyes) {
-            if (Math.hypot(player.x - eye.x, player.y - eye.y) > 130) {
-                ctx.fillRect(eye.x - 5, eye.y, 3, 2);
-                ctx.fillRect(eye.x + 3, eye.y, 3, 2);
-            }
-        }
-
-        // Tetesan Tinta & Grain Film Tua
-        ctx.strokeStyle = "rgba(10, 6, 3, 0.6)";
-        ctx.lineWidth = 1.5;
-        for (let drop of inkDrops) {
-            ctx.beginPath(); ctx.moveTo(drop.x, drop.y); ctx.lineTo(drop.x, drop.y + drop.len); ctx.stroke();
-        }
-        ctx.fillStyle = "rgba(255, 220, 150, 0.04)";
-        for (let i = 0; i < 45; i++) {
-            ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 2, 2);
-        }
-    }
-
-    function gameLoop() {
-        if (!gameRunning) return;
-        update();
-        draw();
-        requestAnimationFrame(gameLoop);
-    }
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), video=$('camera');
+let stream=null, running=false, paused=false, score=0, level=1, ammo=12, maxAmmo=12, health=100, targets=[], spawnClock=0, reloadLock=false, audio=null, soundOn=true, lastFrame=0;
+let aimX=innerWidth/2,aimY=innerHeight*.43, baseGamma=null,baseBeta=null, gyro=false, lastShot=0, touchAim=null;
+function hud(){$('score').textContent=score;$('remaining').textContent=targets.length;$('ammo').textContent=ammo+' / '+maxAmmo;$('level').textContent=level;$('health').textContent=health+'%'}
+function tone(freq=220,dur=.12,type='sawtooth',vol=.05){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(35,freq*.45),audio.currentTime+dur);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function takeDamage(amount=12){if(!running)return;health=Math.max(0,health-amount);hud();$('damage').animate([{opacity:.95},{opacity:.2},{opacity:.78},{opacity:0}],{duration:520});tone(115,.28,'sawtooth',.075);toast('KAMU TERKENA!');if(health<=0)end()}
+async function enableMotion(){
+ try{
+  if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+   const p=await DeviceOrientationEvent.requestPermission(); if(p!=='granted')return;
+  }
+  addEventListener('deviceorientation',e=>{
+   if(e.gamma==null||e.beta==null)return;
+   if(baseGamma===null){baseGamma=e.gamma;baseBeta=e.beta}
+   gyro=true;
+   aimX=innerWidth/2+(e.gamma-baseGamma)*13;
+   aimY=innerHeight*.43+(e.beta-baseBeta)*8;
+   clampAim();
+  });
+ }catch(e){}
+}
+function clampAim(){aimX=Math.max(24,Math.min(innerWidth-24,aimX));aimY=Math.max(70,Math.min(innerHeight-130,aimY));$('reticle').style.left=aimX+'px';$('reticle').style.top=aimY+'px'}
+async function start(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Browser tidak mendukung kamera. Buka melalui HTTPS.');
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  video.srcObject=stream;await video.play();
+  $('fallback').style.display='none';video.style.display='block';
+ }catch(err){
+  $('permissionMsg').textContent='Kamera belum bisa dibuka: '+err.message+'. Izinkan kamera dan buka melalui link HTTPS GitHub Pages.';
+  $('fallback').style.display='grid';return;
+ }
+ await enableMotion();
+ score=0;level=1;ammo=maxAmmo;health=100;targets=[];spawnClock=.5;running=true;paused=false;lastFrame=performance.now();
+ $('start').style.display='none';$('end').style.display='none';
+ ['hud','reticle','gun','aimHint','controls'].forEach(id=>$(id).style.display='');
+ $('pause').style.display='block';$('pause').textContent='Ⅱ JEDA';clampAim();hud();requestAnimationFrame(loop);
+}
+function spawn(){
+ const margin=75;
+ let x=margin+Math.random()*(innerWidth-margin*2);
+ let y=110+Math.random()*Math.max(100,innerHeight*.42);
+ targets.push({x,y,hp:level>3?2:1,max:level>3?2:1,life:18,phase:Math.random()*6,size:1+Math.random()*.25,attack:2.4+Math.random()*2.2,peek:Math.random()});
+}
+function drawTargets(){
+ const layer=$('targetLayer');layer.innerHTML='';
+ for(const t of targets){
+  const el=document.createElement('div');el.className='target';
+  el.style.left=t.x+'px';el.style.top=t.y+'px';el.style.transform=`translate(-50%,-50%) scale(${t.size})`;
+  el.innerHTML=`<div class="hp"><i style="width:${t.hp/t.max*100}%"></i></div><div class="soldier"><div class="helmet"></div><div class="head"></div><div class="arm left"></div><div class="arm right"></div><div class="torso"></div><div class="vest"></div><div class="legs"></div></div>`;
+  layer.appendChild(el);
+ }
+}
+function hitTest(){
+ let best=-1,dist=1e9;
+ targets.forEach((t,i)=>{const d=Math.hypot(t.x-aimX,t.y-aimY);if(d<dist){dist=d;best=i}});
+ return best>=0&&dist<Math.max(44,54*targets[best].size)?best:-1;
+}
+function shoot(){
+ if(!running||paused||reloadLock||performance.now()-lastShot<260)return;
+ lastShot=performance.now();
+ if(ammo<=0){toast('ISI ULANG!');return}
+ ammo--;const idx=hitTest();
+ $('gun').animate([{transform:'translateX(-50%) translateY(0)'},{transform:'translateX(-50%) translateY(13px)'},{transform:'translateX(-50%) translateY(0)'}],{duration:115});
+ $('flash').animate([{opacity:.32},{opacity:0}],{duration:130});tone(620,.07,'square',.045);
+ if(idx>=0){
+  const t=targets[idx];t.hp--;
+  if(t.hp<=0){targets.splice(idx,1);score+=100;toast('TARGET KENA!');}
+  else toast('KENA!');
+ }else toast('MELSET');
+ level=1+Math.floor(score/500);hud();drawTargets();
+}
+function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,420)}
+function reload(){
+ if(!running||paused||reloadLock||ammo===maxAmmo)return;
+ reloadLock=true;toast('MENGISI AMUNISI...');
+ setTimeout(()=>{ammo=maxAmmo;reloadLock=false;hud();toast('SIAP!')},1000);
+}
+function loop(now=performance.now()){
+ if(!running||paused)return;
+ const dt=Math.min(.05,Math.max(.001,(now-lastFrame)/1000));lastFrame=now;
+ spawnClock-=dt;
+ if(spawnClock<=0&&targets.length<4){spawn();spawnClock=Math.max(.8,2.5-level*.12)}
+ targets.forEach(t=>{t.life-=dt;t.phase+=dt*1.2;t.x+=Math.sin(t.phase)*.35;t.attack-=dt;if(t.attack<=0){t.attack=2.6+Math.random()*2.0;takeDamage(Math.min(18,8+level));}});
+ targets=targets.filter(t=>t.life>0);
+ hud();drawTargets();requestAnimationFrame(loop);
+}
+function pause(){if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ LANJUT':'Ⅱ JEDA';if(!paused)requestAnimationFrame(loop)}
+function end(){running=false;$('end').style.display='grid';$('result').innerHTML='Skor: <b>'+score+'</b><br>Level: <b>'+level+'</b>'}
+$('startBtn').onclick=start;$('again').onclick=start;$('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});$('reload').onclick=reload;$('pause').onclick=pause;
+addEventListener('pointerdown',e=>{if(!running||e.target.closest('button')||gyro)return;touchAim={x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!running||!touchAim||gyro)return;aimX=e.clientX;aimY=e.clientY;clampAim()});
+addEventListener('pointerup',()=>touchAim=null);
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();shoot()}if(e.key==='r'||e.key==='R')reload();if(e.key==='Escape')pause()});
+addEventListener('resize',clampAim);
+})();
 </script>
 </body>
 </html>
